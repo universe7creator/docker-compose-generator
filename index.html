@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Docker Compose Generator Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-primary: #0d1117;
+      --bg-secondary: #161b22;
+      --bg-tertiary: #21262d;
+      --border: #30363d;
+      --accent: #58a6ff;
+      --accent-hover: #79b8ff;
+      --success: #3fb950;
+      --warning: #d29922;
+      --danger: #f85149;
+      --text-primary: #e6edf3;
+      --text-secondary: #8b949e;
+      --text-muted: #6e7681;
+      --yaml-key: #ff7b72;
+      --yaml-string: #a5d6ff;
+      --yaml-number: #79c0ff;
+      --yaml-comment: #8b949e;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* ===== HEADER ===== */
+    .header {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+    }
+
+    .logo-text {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .logo-text span {
+      color: var(--accent);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s ease;
+      font-family: inherit;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-tertiary);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--border);
+    }
+
+    .btn-danger {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid var(--danger);
+      padding: 4px 10px;
+      font-size: 12px;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-buy {
+      background: #e6007a;
+      color: #fff;
+      font-size: 14px;
+      padding: 9px 20px;
+    }
+
+    .btn-buy:hover {
+      background: #ff1493;
+      transform: translateY(-1px);
+    }
+
+    /* ===== TEMPLATE BAR ===== */
+    .template-bar {
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .template-bar::-webkit-scrollbar { height: 4px; }
+    .template-bar::-webkit-scrollbar-track { background: var(--bg-secondary); }
+    .template-bar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+    .template-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-right: 4px;
+      flex-shrink: 0;
+    }
+
+    .template-btn {
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+      font-family: inherit;
+    }
+
+    .template-btn:hover, .template-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: rgba(88, 166, 255, 0.1);
+    }
+
+    /* ===== MAIN LAYOUT ===== */
+    .main {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      min-height: calc(100vh - 110px);
+    }
+
+    @media (max-width: 900px) {
+      .main { grid-template-columns: 1fr; }
+    }
+
+    /* ===== LEFT PANEL: FORM ===== */
+    .panel-left {
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-section {
+      padding: 20px 24px;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      background: var(--bg-primary);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      font-size: 13px;
+      color: var(--text-primary);
+      font-family: inherit;
+      transition: border-color 0.15s;
+      width: 100%;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.15);
+    }
+
+    .form-group input.error,
+    .form-group textarea.error {
+      border-color: var(--danger);
+    }
+
+    .form-group textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    .form-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .btn-add-service {
+      width: 100%;
+      padding: 10px;
+      background: var(--success);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+      margin-top: 4px;
+    }
+
+    .btn-add-service:hover {
+      background: #2ea043;
+      transform: translateY(-1px);
+    }
+
+    .btn-update-service {
+      background: var(--accent);
+      color: #fff;
+      width: 100%;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      margin-top: 4px;
+    }
+
+    .btn-update-service:hover { background: var(--accent-hover); }
+
+    /* ===== SERVICE LIST ===== */
+    .services-section {
+      border-top: 1px solid var(--border);
+      padding: 20px 24px;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .service-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: border-color 0.15s;
+    }
+
+    .service-card:hover {
+      border-color: var(--accent);
+    }
+
+    .service-card.editing {
+      border-color: var(--warning);
+      background: rgba(210, 153, 34, 0.05);
+    }
+
+    .service-info h4 {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+
+    .service-info p {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .service-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-edit, .btn-delete {
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+
+    .btn-edit {
+      background: transparent;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-edit:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-delete {
+      background: transparent;
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .btn-delete:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-muted);
+    }
+
+    .empty-state svg {
+      width: 48px;
+      height: 48px;
+      margin-bottom: 12px;
+      opacity: 0.5;
+    }
+
+    .empty-state p {
+      font-size: 13px;
+    }
+
+    /* ===== RIGHT PANEL: YAML PREVIEW ===== */
+    .panel-right {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-primary);
+    }
+
+    .preview-header {
+      padding: 12px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-secondary);
+    }
+
+    .preview-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-copy {
+      padding: 5px 12px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-tertiary);
+      color: var(--text-secondary);
+      transition: all 0.15s;
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-copy:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .btn-copy.copied {
+      border-color: var(--success);
+      color: var(--success);
+    }
+
+    .yaml-preview {
+      flex: 1;
+      padding: 20px;
+      overflow: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+      white-space: pre;
+    }
+
+    .yaml-preview::-webkit-scrollbar { width: 6px; }
+    .yaml-preview::-webkit-scrollbar-track { background: var(--bg-primary); }
+    .yaml-preview::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    .yaml-key { color: var(--yaml-key); }
+    .yaml-string { color: var(--yaml-string); }
+    .yaml-number { color: var(--yaml-number); }
+    .yaml-comment { color: var(--yaml-comment); font-style: italic; }
+    .yaml-indent { display: inline-block; }
+
+    /* ===== FOOTER: PORT & VOLUME SUMMARY ===== */
+    .footer {
+      background: var(--bg-secondary);
+      border-top: 1px solid var(--border);
+      padding: 10px 24px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .footer-label {
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-size: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    .footer-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 2px 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+    }
+
+    .footer-item .svc-name { color: var(--accent); font-weight: 600; }
+    .footer-item .port { color: var(--success); }
+    .footer-item .vol { color: var(--warning); }
+
+    /* ===== TOAST ===== */
+    .toast {
+      position: fixed;
+      bottom: 60px;
+      right: 24px;
+      background: var(--bg-tertiary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 13px;
+      color: var(--text-primary);
+      z-index: 1000;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.success { border-color: var(--success); }
+    .toast.error { border-color: var(--danger); }
+
+    /* ===== SECTION DIVIDER ===== */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 0 24px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="header">
+  <div class="logo">
+    <svg class="logo-icon" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="32" height="32" rx="8" fill="#2496ed"/>
+      <path d="M10 11h4v4h-4zM18 11h4v4h-4zM10 17h4v4h-4zM18 17h4v4h-4z" fill="#fff"/>
+      <path d="M22 8v16M8 22h16" stroke="#fff" stroke-width="1.5"/>
+    </svg>
+    <div class="logo-text">Docker Compose <span>Generator Pro</span></div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-buy" id="buyBtn" onclick="window.open('https://polar.sh', '_blank')">
+      $19 — Satın Al
+    </button>
+    <button class="btn btn-secondary" id="downloadBtn" onclick="downloadYAML()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      İndir
+    </button>
+  </div>
+</header>
+
+<!-- TEMPLATE BAR -->
+<div class="template-bar">
+  <span class="template-label">Şablonlar:</span>
+  <button class="template-btn active" onclick="loadTemplate(null, this)">Boş</button>
+  <button class="template-btn" onclick="loadTemplate('web-db', this)">Web + DB</button>
+  <button class="template-btn" onclick="loadTemplate('redis-stack', this)">Redis Stack</button>
+  <button class="template-btn" onclick="loadTemplate('mern', this)">MERN</button>
+  <button class="template-btn" onclick="loadTemplate('lamp', this)">LAMP</button>
+  <button class="template-btn" onclick="loadTemplate('node-api', this)">Node.js API</button>
+  <button class="template-btn" onclick="loadTemplate('flask', this)">Python Flask</button>
+  <button class="template-btn" onclick="loadTemplate('minimal', this)">Minimal</button>
+</div>
+
+<!-- MAIN CONTENT -->
+<div class="main">
+
+  <!-- SOL PANEL: FORM -->
+  <div class="panel-left">
+    <div class="panel-section">
+      <div class="panel-title">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Servis Ekle
+      </div>
+
+      <div class="form-grid" id="serviceForm">
+        <div class="form-group">
+          <label for="serviceName">Servis Adı *</label>
+          <input type="text" id="serviceName" placeholder="örn: web, api, db" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label for="serviceImage">Image *</label>
+          <input type="text" id="serviceImage" placeholder="örn: nginx:latest, postgres:15" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label for="servicePorts">Ports</label>
+          <textarea id="servicePorts" rows="2" placeholder="Her satıra bir port&#10;örn: 8080:80"></textarea>
+          <span class="form-hint">Format: host:container (her satıra bir tane)</span>
+        </div>
+        <div class="form-group">
+          <label for="serviceVolumes">Volumes</label>
+          <textarea id="serviceVolumes" rows="2" placeholder="Her satıra bir volume&#10;örn: ./data:/var/lib/postgresql/data"></textarea>
+          <span class="form-hint">Format: host:container</span>
+        </div>
+        <div class="form-group">
+          <label for="serviceEnv">Environment Variables</label>
+          <textarea id="serviceEnv" rows="3" placeholder="KEY=value formatında&#10;örn:&#10;POSTGRES_DB=mydb&#10;POSTGRES_USER=admin"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="serviceDepends">Depends On</label>
+          <input type="text" id="serviceDepends" placeholder="örn: db, redis (virgülle ayır)" autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label for="serviceRestart">Restart Policy</label>
+          <select id="serviceRestart">
+            <option value="">-- seç --</option>
+            <option value="no">no</option>
+            <option value="always">always</option>
+            <option value="on-failure">on-failure</option>
+            <option value="unless-stopped">unless-stopped</option>
+          </select>
+        </div>
+
+        <button class="btn-add-service" id="addServiceBtn" onclick="addService()">
+          + Servis Ekle
+        </button>
+        <button class="btn-update-service" id="updateServiceBtn" onclick="updateService()" style="display:none">
+          ✓ Güncelle
+        </button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- SERVIS LİSTESİ -->
+    <div class="services-section">
+      <div class="panel-title">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        Aktif Servisler (<span id="serviceCount">0</span>)
+      </div>
+
+      <div id="serviceList">
+        <div class="empty-state" id="emptyState">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+          <p>Henüz servis eklenmedi.<br>Formu doldur veya bir şablon seç.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAĞ PANEL: YAML PREVIEW -->
+  <div class="panel-right">
+    <div class="preview-header">
+      <div class="preview-title">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        YAML Preview
+      </div>
+      <button class="btn-copy" id="copyBtn" onclick="copyYAML()">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        Kopyala
+      </button>
+    </div>
+    <div class="yaml-preview" id="yamlPreview"><span class="yaml-comment"># Henüz servis eklenmedi</span></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <span class="footer-label">Port &amp; Volume:</span>
+  <span id="footerSummary" style="color: var(--text-muted); font-style: italic;">Servis ekle</span>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== STATE ===== */
+let services = [];
+let editingId = null;
+
+/* ===== TEMPLATES ===== */
+const TEMPLATES = {
+  'web-db': [
+    { name: 'web', image: 'nginx:alpine', ports: ['80:80'], volumes: ['./html:/usr/share/nginx/html'], env: '', depends: '', restart: 'unless-stopped' },
+    { name: 'db', image: 'postgres:15-alpine', ports: ['5432:5432'], volumes: ['pgdata:/var/lib/postgresql/data'], env: 'POSTGRES_DB=webapp\nPOSTGRES_USER=admin\nPOSTGRES_PASSWORD=secret123', depends: '', restart: 'unless-stopped' }
+  ],
+  'redis-stack': [
+    { name: 'redis', image: 'redis:7-alpine', ports: ['6379:6379'], volumes: ['redis_data:/data'], env: '', depends: '', restart: 'unless-stopped' },
+    { name: 'redis-commander', image: 'rediscommander/redis-commander:latest', ports: ['8081:8081'], volumes: [], env: 'REDIS_HOSTS=local:redis:6379', depends: 'redis', restart: 'unless-stopped' }
+  ],
+  'mern': [
+    { name: 'frontend', image: 'node:18-alpine', ports: ['3000:3000'], volumes: ['./client:/app'], env: 'WATCHPACK_POLLING=true', depends: '', restart: 'unless-stopped', command: 'npm start' },
+    { name: 'api', image: 'node:18-alpine', ports: ['5000:5000'], volumes: ['./server:/app'], env: 'NODE_ENV=development\nMONGO_URI=mongodb://mongo:27017/mern', depends: 'mongo', restart: 'unless-stopped', command: 'npm run dev' },
+    { name: 'mongo', image: 'mongo:6', ports: ['27017:27017'], volumes: ['mongo_data:/data/db'], env: '', depends: '', restart: 'unless-stopped' }
+  ],
+  'lamp': [
+    { name: 'apache', image: 'php:8-apache', ports: ['80:80'], volumes: ['./html:/var/www/html'], env: '', depends: '', restart: 'unless-stopped' },
+    { name: 'mysql', image: 'mysql:8', ports: ['3306:3306'], volumes: ['mysql_data:/var/lib/mysql'], env: 'MYSQL_ROOT_PASSWORD=secret123\nMYSQL_DATABASE=webapp', depends: '', restart: 'unless-stopped' }
+  ],
+  'node-api': [
+    { name: 'api', image: 'node:18-alpine', ports: ['3000:3000'], volumes: ['./src:/app'], env: 'NODE_ENV=development\nDB_HOST=postgres\nDB_PORT=5432\nDB_NAME=api\nDB_USER=admin\nDB_PASS=secret', depends: 'postgres', restart: 'unless-stopped', command: 'npm run dev' },
+    { name: 'postgres', image: 'postgres:15-alpine', ports: ['5432:5432'], volumes: ['postgres_data:/var/lib/postgresql/data'], env: 'POSTGRES_DB=api\nPOSTGRES_USER=admin\nPOSTGRES_PASSWORD=secret', depends: '', restart: 'unless-stopped' }
+  ],
+  'flask': [
+    { name: 'app', image: 'python:3.11-slim', ports: ['5000:5000'], volumes: ['./app:/app'], env: 'FLASK_ENV=development\nREDIS_URL=redis://redis:6379\nDATABASE_URL=postgresql://admin:secret@postgres:5432/flaskapp', depends: 'redis,postgres', restart: 'unless-stopped', command: 'pip install -r requirements.txt && flask run --host=0.0.0.0' },
+    { name: 'redis', image: 'redis:7-alpine', ports: ['6379:6379'], volumes: ['redis_data:/data'], env: '', depends: '', restart: 'unless-stopped' },
+    { name: 'postgres', image: 'postgres:15-alpine', ports: ['5432:5432'], volumes: ['postgres_data:/var/lib/postgresql/data'], env: 'POSTGRES_DB=flaskapp\nPOSTGRES_USER=admin\nPOSTGRES_PASSWORD=secret', depends: '', restart: 'unless-stopped' }
+  ],
+  'minimal': [
+    { name: 'web', image: 'nginx:alpine', ports: ['80:80'], volumes: [], env: '', depends: '', restart: 'unless-stopped' }
+  ]
+};
+
+/* ===== YAML GENERATOR ===== */
+function generateYAML(svcs) {
+  if (svcs.length === 0) {
+    return '<span class="yaml-comment"># Henüz servis eklenmedi</span>';
+  }
+
+  let lines = [];
+  lines.push('<span class="yaml-key">version</span><span class="yaml-comment">:</span> <span class="yaml-string">"3.8"</span>');
+  lines.push('');
+  lines.push('<span class="yaml-key">services</span><span class="yaml-comment">:</span>');
+
+  svcs.forEach((svc, idx) => {
+    const indent = '  ';
+    const isLast = idx === svcs.length - 1;
+
+    // Servis adı
+    lines.push(indent + '<span class="yaml-key">' + escHtml(svc.name) + '</span><span class="yaml-comment">:</span>');
+
+    // Image
+    lines.push(indent + indent + '<span class="yaml-key">image</span><span class="yaml-comment">:</span> <span class="yaml-string">' + escHtml(svc.image) + '</span>');
+
+    // Container name
+    lines.push(indent + indent + '<span class="yaml-key">container_name</span><span class="yaml-comment">:</span> <span class="yaml-string">' + escHtml(svc.name) + '</span>');
+
+    // Ports
+    if (svc.ports && svc.ports.length > 0) {
+      lines.push(indent + indent + '<span class="yaml-key">ports</span><span class="yaml-comment">:</span>');
+      svc.ports.forEach(p => {
+        lines.push(indent + indent + indent + '<span class="yaml-string">"' + escHtml(p) + '"</span>');
+      });
+    }
+
+    // Volumes
+    if (svc.volumes && svc.volumes.length > 0) {
+      lines.push(indent + indent + '<span class="yaml-key">volumes</span><span class="yaml-comment">:</span>');
+      svc.volumes.forEach(v => {
+        lines.push(indent + indent + indent + '<span class="yaml-string">"' + escHtml(v) + '"</span>');
+      });
+    }
+
+    // Environment
+    if (svc.env && svc.env.trim()) {
+      lines.push(indent + indent + '<span class="yaml-key">environment</span><span class="yaml-comment">:</span>');
+      svc.env.trim().split('\n').forEach(e => {
+        if (e.trim()) {
+          const eqIdx = e.indexOf('=');
+          if (eqIdx > -1) {
+            const key = e.substring(0, eqIdx).trim();
+            const val = e.substring(eqIdx + 1).trim();
+            lines.push(indent + indent + indent + '<span class="yaml-key">' + escHtml(key) + '</span><span class="yaml-comment">:</span> <span class="yaml-string">' + escHtml(val) + '</span>');
+          } else {
+            lines.push(indent + indent + indent + '<span class="yaml-string">"' + escHtml(e.trim()) + '"</span>');
+          }
+        }
+      });
+    }
+
+    // Depends on
+    if (svc.depends && svc.depends.trim()) {
+      const deps = svc.depends.split(',').map(d => d.trim()).filter(d => d);
+      if (deps.length > 0) {
+        lines.push(indent + indent + '<span class="yaml-key">depends_on</span><span class="yaml-comment">:</span>');
+        deps.forEach(d => {
+          lines.push(indent + indent + indent + '<span class="yaml-key">' + escHtml(d) + '</span><span class="yaml-comment">:</span>');
+          lines.push(indent + indent + indent + indent + '<span class="yaml-key">condition</span><span class="yaml-comment">:</span> <span class="yaml-key">service_healthy</span>');
+        });
+      }
+    }
+
+    // Restart
+    if (svc.restart) {
+      lines.push(indent + indent + '<span class="yaml-key">restart</span><span class="yaml-comment">:</span> <span class="yaml-string">' + escHtml(svc.restart) + '</span>');
+    }
+
+    // Command
+    if (svc.command && svc.command.trim()) {
+      lines.push(indent + indent + '<span class="yaml-key">command</span><span class="yaml-comment">:</span> <span class="yaml-string">' + escHtml(svc.command) + '</span>');
+    }
+
+    // Networks
+    lines.push(indent + indent + '<span class="yaml-key">networks</span><span class="yaml-comment">:</span>');
+    lines.push(indent + indent + indent + '<span class="yaml-key">-</span> <span class="yaml-string">app-network</span>');
+  });
+
+  // Networks section
+  lines.push('');
+  lines.push('<span class="yaml-key">networks</span><span class="yaml-comment">:</span>');
+  lines.push('  <span class="yaml-key">app-network</span><span class="yaml-comment">:</span>');
+  lines.push('    <span class="yaml-key">driver</span><span class="yaml-comment">:</span> <span class="yaml-string">bridge</span>');
+
+  return lines.join('\n');
+}
+
+/* ===== YAML İNDİRME İÇİN PLAİN TEXT ===== */
+function generatePlainYAML(svcs) {
+  if (svcs.length === 0) {
+    return '# Henüz servis eklenmedi\n# docker-compose-generator.com';
+  }
+
+  let lines = [];
+  lines.push('version: "3.8"');
+  lines.push('');
+  lines.push('services:');
+
+  svcs.forEach(svc => {
+    const indent = '  ';
+    lines.push(indent + svc.name + ':');
+    lines.push(indent + '  image: ' + svc.image);
+    lines.push(indent + '  container_name: ' + svc.name);
+
+    if (svc.ports && svc.ports.length > 0) {
+      lines.push(indent + '  ports:');
+      svc.ports.forEach(p => { lines.push(indent + '    - "' + p + '"'); });
+    }
+
+    if (svc.volumes && svc.volumes.length > 0) {
+      lines.push(indent + '  volumes:');
+      svc.volumes.forEach(v => { lines.push(indent + '    - "' + v + '"'); });
+    }
+
+    if (svc.env && svc.env.trim()) {
+      lines.push(indent + '  environment:');
+      svc.env.trim().split('\n').forEach(e => {
+        if (e.trim()) {
+          lines.push(indent + '    ' + e.trim());
+        }
+      });
+    }
+
+    if (svc.depends && svc.depends.trim()) {
+      const deps = svc.depends.split(',').map(d => d.trim()).filter(d => d);
+      if (deps.length > 0) {
+        deps.forEach(d => {
+          lines.push(indent + '  depends_on:');
+          lines.push(indent + '    ' + d + ':');
+          lines.push(indent + '      condition: service_healthy');
+        });
+      }
+    }
+
+    if (svc.restart) {
+      lines.push(indent + '  restart: ' + svc.restart);
+    }
+
+    if (svc.command && svc.command.trim()) {
+      lines.push(indent + '  command: ' + svc.command);
+    }
+
+    lines.push(indent + '  networks:');
+    lines.push(indent + '    - app-network');
+  });
+
+  lines.push('');
+  lines.push('networks:');
+  lines.push('  app-network:');
+  lines.push('    driver: bridge');
+
+  return lines.join('\n');
+}
+
+/* ===== HIGHLIGHT FREE YAML FOR COPY/DOWNLOAD ===== */
+function highlightYAML(svcs) {
+  if (svcs.length === 0) return '# Henüz servis eklenmedi\n# docker-compose-generator.com';
+  return generatePlainYAML(svcs);
+}
+
+/* ===== HELPERS ===== */
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function generateId() {
+  return Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+}
+
+function showToast(msg, type = 'success') {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.className = 'toast ' + type + ' show';
+  setTimeout(() => { toast.className = 'toast'; }, 2500);
+}
+
+/* ===== FORM İŞLEMLERİ ===== */
+function getFormData() {
+  const nameInput = document.getElementById('serviceName');
+  const name = nameInput.value.trim();
+  const image = document.getElementById('serviceImage').value.trim();
+  const portsRaw = document.getElementById('servicePorts').value.trim();
+  const volumesRaw = document.getElementById('serviceVolumes').value.trim();
+  const env = document.getElementById('serviceEnv').value;
+  const depends = document.getElementById('serviceDepends').value.trim();
+  const restart = document.getElementById('serviceRestart').value;
+
+  // Validation
+  let valid = true;
+  nameInput.classList.remove('error');
+  document.getElementById('serviceImage').classList.remove('error');
+
+  if (!name) {
+    nameInput.classList.add('error');
+    valid = false;
+  }
+  if (!image) {
+    document.getElementById('serviceImage').classList.add('error');
+    valid = false;
+  }
+
+  if (!valid) {
+    showToast('Servis adı ve image zorunludur!', 'error');
+    return null;
+  }
+
+  const ports = portsRaw ? portsRaw.split('\n').map(p => p.trim()).filter(p => p) : [];
+  const volumes = volumesRaw ? volumesRaw.split('\n').map(v => v.trim()).filter(v => v) : [];
+
+  return { id: editingId || generateId(), name, image, ports, volumes, env, depends, restart };
+}
+
+function clearForm() {
+  document.getElementById('serviceName').value = '';
+  document.getElementById('serviceImage').value = '';
+  document.getElementById('servicePorts').value = '';
+  document.getElementById('serviceVolumes').value = '';
+  document.getElementById('serviceEnv').value = '';
+  document.getElementById('serviceDepends').value = '';
+  document.getElementById('serviceRestart').value = '';
+  document.getElementById('serviceName').classList.remove('error');
+  document.getElementById('serviceImage').classList.remove('error');
+  editingId = null;
+  document.getElementById('addServiceBtn').style.display = '';
+  document.getElementById('updateServiceBtn').style.display = 'none';
+  // Remove editing class from all cards
+  document.querySelectorAll('.service-card.editing').forEach(c => c.classList.remove('editing'));
+}
+
+function addService() {
+  const data = getFormData();
+  if (!data) return;
+
+  // Benzer isim kontrolü
+  if (services.some(s => s.name === data.name && s.id !== data.id)) {
+    showToast('Bu servis adı zaten var!', 'error');
+    return;
+  }
+
+  services.push(data);
+  clearForm();
+  renderServices();
+  updatePreview();
+  updateFooter();
+  showToast('Servis eklendi: ' + data.name);
+}
+
+function editService(id) {
+  const svc = services.find(s => s.id === id);
+  if (!svc) return;
+
+  editingId = id;
+  document.getElementById('serviceName').value = svc.name;
+  document.getElementById('serviceImage').value = svc.image;
+  document.getElementById('servicePorts').value = (svc.ports || []).join('\n');
+  document.getElementById('serviceVolumes').value = (svc.volumes || []).join('\n');
+  document.getElementById('serviceEnv').value = svc.env || '';
+  document.getElementById('serviceDepends').value = svc.depends || '';
+  document.getElementById('serviceRestart').value = svc.restart || '';
+
+  document.getElementById('addServiceBtn').style.display = 'none';
+  document.getElementById('updateServiceBtn').style.display = '';
+
+  // Scroll to form
+  document.querySelector('.panel-left').scrollTop = 0;
+
+  // Highlight editing card
+  document.querySelectorAll('.service-card.editing').forEach(c => c.classList.remove('editing'));
+  const card = document.querySelector('[data-id="' + id + '"]');
+  if (card) card.classList.add('editing');
+}
+
+function updateService() {
+  if (!editingId) return;
+  const data = getFormData();
+  if (!data) return;
+
+  const idx = services.findIndex(s => s.id === editingId);
+  if (idx > -1) {
+    services[idx] = data;
+  }
+  clearForm();
+  renderServices();
+  updatePreview();
+  updateFooter();
+  showToast('Servis güncellendi: ' + data.name);
+}
+
+function deleteService(id) {
+  const svc = services.find(s => s.id === id);
+  if (!svc) return;
+  services = services.filter(s => s.id !== id);
+  if (editingId === id) clearForm();
+  renderServices();
+  updatePreview();
+  updateFooter();
+  showToast('Servis silindi: ' + svc.name);
+}
+
+/* ===== RENDER ===== */
+function renderServices() {
+  const list = document.getElementById('serviceList');
+  const count = document.getElementById('serviceCount');
+  count.textContent = services.length;
+
+  if (services.length === 0) {
+    list.innerHTML = `
+      <div class="empty-state" id="emptyState">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        <p>Henüz servis eklenmedi.<br>Formu doldur veya bir şablon seç.</p>
+      </div>`;
+    return;
+  }
+
+  list.innerHTML = services.map(svc => {
+    const portsStr = (svc.ports || []).join(', ') || '—';
+    const volsStr = (svc.volumes || []).length + ' volume(s)';
+    return `
+      <div class="service-card${editingId === svc.id ? ' editing' : ''}" data-id="${svc.id}">
+        <div class="service-info">
+          <h4>${escHtml(svc.name)}</h4>
+          <p>${escHtml(svc.image)} &nbsp;|&nbsp; ${escHtml(portsStr)} &nbsp;|&nbsp; ${volsStr}</p>
+        </div>
+        <div class="service-actions">
+          <button class="btn-edit" onclick="editService('${svc.id}')">Düzenle</button>
+          <button class="btn-delete" onclick="deleteService('${svc.id}')">Sil</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function updatePreview() {
+  document.getElementById('yamlPreview').innerHTML = generateYAML(services);
+}
+
+function updateFooter() {
+  const summary = document.getElementById('footerSummary');
+  if (services.length === 0) {
+    summary.innerHTML = '<span style="color: var(--text-muted); font-style: italic;">Servis ekle</span>';
+    return;
+  }
+
+  const items = [];
+  services.forEach(svc => {
+    const ports = (svc.ports || []).map(p => {
+      const parts = p.split(':');
+      return parts[0];
+    });
+    const vols = (svc.volumes || []).map(v => {
+      const parts = v.split(':');
+      return parts[0] || v;
+    });
+    if (ports.length > 0) {
+      items.push(`<span class="footer-item"><span class="svc-name">${escHtml(svc.name)}</span>:<span class="port">${escHtml(ports.join(', '))}</span></span>`);
+    }
+    if (vols.length > 0) {
+      items.push(`<span class="footer-item"><span class="svc-name">${escHtml(svc.name)}</span>:<span class="vol">${vols.length}v</span></span>`);
+    }
+  });
+
+  summary.innerHTML = items.length > 0 ? items.join('') : '<span style="color: var(--text-muted); font-style: italic;">Port/volume yok</span>';
+}
+
+/* ===== TEMPLATE YÜKLEME ===== */
+function loadTemplate(key, btn) {
+  if (editingId) clearForm();
+
+  // Template butonlarını güncelle
+  document.querySelectorAll('.template-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+
+  if (!key || !TEMPLATES[key]) {
+    services = [];
+  } else {
+    // Template'i yükle, her servise yeni ID ver
+    services = TEMPLATES[key].map(s => ({ ...s, id: generateId() }));
+  }
+
+  renderServices();
+  updatePreview();
+  updateFooter();
+
+  if (key && TEMPLATES[key]) {
+    showToast('Şablon yüklendi: ' + TEMPLATES[key].map(s => s.name).join(', '));
+  } else {
+    showToast('Form temizlendi');
+  }
+}
+
+/* ===== COPY & DOWNLOAD ===== */
+function copyYAML() {
+  const text = generatePlainYAML(services);
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById('copyBtn');
+    btn.classList.add('copied');
+    btn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Kopyalandı!';
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> Kopyala';
+    }, 2000);
+  }).catch(() => {
+    showToast('Kopyalama başarısız!', 'error');
+  });
+}
+
+function downloadYAML() {
+  const text = generatePlainYAML(services);
+  const blob = new Blob([text], { type: 'text/yaml;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'docker-compose.yml';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  showToast('docker-compose.yml indirildi!');
+}
+
+/* ===== REALTIME UPDATE (her input değişikliğinde YAML güncellenir) ===== */
+['serviceName', 'serviceImage', 'servicePorts', 'serviceVolumes', 'serviceEnv', 'serviceDepends', 'serviceRestart'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) {
+    el.addEventListener('input', () => { updatePreview(); });
+    el.addEventListener('change', () => { updatePreview(); });
+  }
+});
+
+/* ===== KLAVYE KISAYOLLARI ===== */
+document.addEventListener('keydown', (e) => {
+  // Ctrl/Cmd + S = download
+  if ((e.ctrlKey || e.metaKey) && e.key === 's') {
+    e.preventDefault();
+    downloadYAML();
+  }
+  // Ctrl/Cmd + Shift + C = copy
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key === 'C') {
+    e.preventDefault();
+    copyYAML();
+  }
+  // Escape = cancel edit
+  if (e.key === 'Escape' && editingId) {
+    clearForm();
+  }
+  // Ctrl/Cmd + Enter = add/update service
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+    e.preventDefault();
+    if (editingId) {
+      updateService();
+    } else {
+      addService();
+    }
+  }
+});
+
+/* ===== İLK DURUM ===== */
+renderServices();
+updatePreview();
+updateFooter();
+</script>
+</body>
+</html>

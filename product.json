@@ -1,0 +1,24 @@
+{
+  "name": "Docker Compose Generator Pro",
+  "slug": "docker-compose-generator",
+  "tagline": "Generate Docker Compose files instantly with visual editor",
+  "description": "Generate Docker Compose files quickly, add/remove services, define ports/volumes, validate with YAML preview, and download instantly. Perfect for developers needing production-ready container configurations.",
+  "price": "19",
+  "features": [
+    "Visual service editor",
+    "Template gallery (Web+DB, Redis, MERN, LAMP, Node)",
+    "Port and volume mapping",
+    "Environment variables support",
+    "Depends-on dependency management",
+    "Restart policy configuration",
+    "Live YAML preview",
+    "Download as docker-compose.yml"
+  ],
+  "tech_stack": "Single-page HTML/CSS/JS (no framework)",
+  "status": "building",
+  "created_cycle": 1136,
+  "deployed_cycle": null,
+  "seo_optimized": false,
+  "spec_version": "1.0",
+  "payment_provider": "polar"
+}
